@@ -1,5 +1,7 @@
 # lmms-embed-samples
 
+[Contributing](CONTRIBUTING.md) · [Security and privacy](SECURITY.md) · [Source history](https://github.com/fruscai/lmms-embed-samples-public/commits/main/)
+
 An LMMS project stores a file PATH for each sample. This patch writes the audio into the project
 file instead, which enables sending of project files with no audio resource folder; audio files now
 load in the project without needing anything in the gig folder or in any separate saved folder.
@@ -128,42 +130,28 @@ wrong.
 **`factorysample:` references are left alone.** Those ship with LMMS and resolve on any install, so
 embedding them only makes the file bigger for nothing.
 
-## Installing
+## Applying the patches
 
-There are no prebuilt downloads yet. Build one of the two branches, then install the result.
+Use a clean LMMS checkout. The patch repository contains the changes, not the full application. Start in the root of this patch repository and choose a new sibling directory for the application.
 
-`cmake --build build --target package` produces the installer for the platform it runs on:
+```sh
+series="$PWD/patches"
+git clone https://github.com/LMMS/lmms.git ../lmms-embed-build
+cd ../lmms-embed-build
+git switch --detach 067c3ad4124af9114d8aa186923550e51e1b8e5a
+git apply "$series"/*.patch
+git submodule update --init --recursive
+```
 
-    macOS     build/lmms-*.dmg
-    Windows   build/lmms-*.exe
-    Linux     build/lmms-*.AppImage
+The patches leave the changes in the working tree. Inspect them with `git diff --stat`. The eight patches applied in order to the twelve affected files from the pinned revision. This check did not compile the full application.
 
-**These are unsigned.** Every platform will warn about that, and each has its own way past it:
+Alternatively, start from a patched branch. Choose either this route or the patch series above. Applying the patches again to a patched branch will cause conflicts.
 
-- macOS: right-click the app, choose Open, then Open again in the dialog. Double-clicking will not
-  work the first time.
-- Windows: SmartScreen shows "Windows protected your PC". Click More info, then Run anyway.
-- Linux: `chmod +x lmms-*.AppImage` before running it.
+```sh
+git clone --branch audioembed-v2 --single-branch https://github.com/fruscai/lmms.git ../lmms-audioembed-v2
+```
 
-Code signing certificates are the only thing that removes these warnings, at roughly $100 a year per
-platform.
-
-The app installs under its own name and bundle identifier, so it sits alongside a normal LMMS
-install rather than replacing it. Both use the same `~/Documents/lmms` folder and the same
-`.lmmsrc.xml`, so samples and settings are shared.
-
-## Applying it
-
-    git clone https://github.com/LMMS/lmms.git
-    cd lmms
-    git checkout 067c3ad4
-    git am /path/to/patches/*.patch
-
-Or take the branch directly from the fork:
-
-    git remote add fruscai https://github.com/fruscai/lmms.git
-    git fetch fruscai embed-samples
-    git checkout embed-samples
+Use `audioembed-v1` for the earlier version. The branch names belong to the LMMS fork, not this patch repository. Both versions can share settings and sample directories with an existing installation. Test with a disposable project and preserve the originals.
 
 `0001` is a build fix, not part of the feature. `Header` is an aggregate and placement-new with
 parentheses relies on parenthesized aggregate initialization (P0960), which Apple Clang 15 doesn't
@@ -191,7 +179,7 @@ the same script builds each branch side by side without one replacing the other.
 Set `LMMS_EMBED_DEST` to a new, absolute `.app` path if the default destination
 already exists. Packaging leaves existing files and app bundles in place.
 
-The two builds this produces:
+Earlier builds used these names and revisions:
 
     LMMS 1.3 - AudioEmbed (v1)        commit d39c82c4, stock attributes only
     LMMS 1.3 - Full AudioEmbed (v2)   everything, plus the embedsamples CLI
@@ -244,11 +232,11 @@ Separately, for the sample rate: a 2.000 s 220 Hz tone at 48 kHz embeds to 88200
 
 ## Notes
 
-The README describes the implementation and its known limits. The public checkout has not been independently rebuilt in this review.
+The README describes the implementation and its known limits. The source check below covers patch inspection, not a native rebuild.
 
 ## The other toolset
 
-[LMMS-Tools-Relinker-Embedder](https://github.com/fruscai/LMMS-Tools-Relinker-Embedder) does this from outside LMMS, as
+[LMMS-Tools-Relinker-Embedder](https://github.com/fruscai/LMMS-Tools-Relinker-Embedder-public) does this from outside LMMS, as
 single HTML files that run in a browser with nothing installed. Three of them:
 
     web/lmms-sample-embedder.html   embeds audio into a project, same job as this patch
@@ -266,12 +254,16 @@ loop.
 
 GPLv2 or later, same as LMMS, since this is a derivative work.
 
-## Contributing
+## Inspecting the patch series
 
-Check the patch series against the pinned LMMS revision `067c3ad4`. The command below lists the files touched by each patch without applying it. After a build, move a disposable sample out of reach and reopen the embedded project. Report the instrument type and whether it still plays.
+[The numbered patches](patches) target LMMS revision `067c3ad4`. Patch 0001 concerns the compiler. Patch 0002 adds the save option. Later changes extend sample coverage and add the command line path. [package-app.sh](package-app.sh) is a separate macOS packaging step.
 
-From the repository root, run the following check in a POSIX shell.
+From this repository run `git apply --stat patches/*.patch` to inspect the affected files without applying changes. Before applying the series in a separate LMMS checkout, run `git rev-parse --short=8 HEAD` there and compare it with the pinned revision.
 
-```sh
-sh -n package-app.sh && git apply --stat patches/*.patch
-```
+**Troubleshooting.** If a hunk fails, check the base and whether earlier patches are already present. A successful file listing does not prove the series applies. If playback differs, check the instrument type and whether the reader supports the embedded data.
+
+## Source status
+
+**December 26, 2026.** Bash parsed the packaging script and Git read the patch statistics. All eight patches applied to the affected upstream files. No application was compiled or installed.
+
+No GitHub release was published as of this check. Use the source history above to identify the revision you tested.
