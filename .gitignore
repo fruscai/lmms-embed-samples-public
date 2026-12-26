@@ -1,4 +1,15 @@
+.DS_Store
+Thumbs.db
 
-# Local project records
-/DECISIONS.md
-/LOG.md
+.env
+.env.*
+!.env.example
+*.local.pem
+*.local.key
+
+*.log
+
+/build/
+CMakeCache.txt
+CMakeFiles/
+*.dmg

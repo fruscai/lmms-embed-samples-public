@@ -244,7 +244,7 @@ Separately, for the sample rate: a 2.000 s 220 Hz tone at 48 kHz embeds to 88200
 
 ## Notes
 
-Historical development logs and internal decision records are not included in this public source snapshot. The README describes the implementation and its known limits. The public checkout has not been independently rebuilt in this review.
+The README describes the implementation and its known limits. The public checkout has not been independently rebuilt in this review.
 
 ## The other toolset
 
@@ -265,3 +265,13 @@ loop.
 ## License
 
 GPLv2 or later, same as LMMS, since this is a derivative work.
+
+## Contributing
+
+Check the patch series against the pinned LMMS revision `067c3ad4`. The command below lists the files touched by each patch without applying it. After a build, move a disposable sample out of reach and reopen the embedded project. Report the instrument type and whether it still plays.
+
+From the repository root, run the following check in a POSIX shell.
+
+```sh
+sh -n package-app.sh && git apply --stat patches/*.patch
+```
