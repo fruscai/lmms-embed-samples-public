@@ -244,9 +244,7 @@ Separately, for the sample rate: a 2.000 s 220 Hz tone at 48 kHz embeds to 88200
 
 ## Notes
 
-[`LOG.md`](LOG.md) has what was hit building this and why, dated.
-[`DECISIONS.md`](DECISIONS.md) has the reasoning behind the choices.
-[`WHERE-WE-LEFT-OFF.md`](WHERE-WE-LEFT-OFF.md) is the current state and what is still open.
+Historical development logs and internal decision records are not included in this public source snapshot. The README describes the implementation and its known limits. The public checkout has not been independently rebuilt in this review.
 
 ## The other toolset
 
